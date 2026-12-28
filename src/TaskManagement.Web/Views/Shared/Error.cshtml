@@ -1,0 +1,27 @@
+@model int
+@{
+    var (title, text) = Model switch
+    {
+        404 => ("Not found", "This page or item does not exist. It may have been deleted."),
+        400 => ("Request not accepted", "Go back, reload the page and try again."),
+        _ => ("Something went wrong", "The server could not complete the request. Try again.")
+    };
+    ViewData["Title"] = title;
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@title - Task Management</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+<body class="plain">
+    <main>
+        <h2>@title</h2>
+        <p>@text</p>
+        <p><a class="button primary" href="~/">Go to all tasks</a></p>
+    </main>
+</body>
+</html>

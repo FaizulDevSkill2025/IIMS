@@ -1,0 +1,97 @@
+@model BoardViewModel
+@{
+    var title = Model.Project?.Name ?? "All tasks";
+    var filter = Model.Filter;
+    var summary = $"{Model.Open} open, {Model.Overdue} overdue, {Model.Done} done";
+    var isFiltered = filter.Priority is not null || filter.OverdueOnly || !string.IsNullOrWhiteSpace(filter.Search);
+    var returnUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+    ViewData["Title"] = title;
+    ViewData["ProjectId"] = Model.Project?.Id;
+}
+
+<header class="page-head">
+    <div class="page-title">
+        <h2>@title</h2>
+        @if (Model.Project?.Description is { } description)
+        {
+            <p>@description</p>
+        }
+        <p>@summary</p>
+    </div>
+    @if (Model.Project is { } project)
+    {
+        <a class="button quiet" asp-controller="Projects" asp-action="Edit" asp-route-id="@project.Id">Edit project</a>
+        <a class="button quiet danger" asp-controller="Projects" asp-action="Delete" asp-route-id="@project.Id">Delete project</a>
+    }
+    <a class="button primary" asp-action="Create" asp-route-projectId="@Model.Project?.Id">New task</a>
+</header>
+
+<form class="filters" asp-action="Index" method="get">
+    @if (Model.Project is not null)
+    {
+        <input type="hidden" name="projectId" value="@Model.Project.Id">
+    }
+    <input type="search" name="search" value="@filter.Search" placeholder="Search title, description or assignee" aria-label="Search tasks">
+    <select name="priority" aria-label="Filter by priority">
+        <option value="">Any priority</option>
+        @foreach (var priority in Enum.GetValues<TaskPriority>().Reverse())
+        {
+            <option value="@priority" selected="@(priority == filter.Priority)">@priority</option>
+        }
+    </select>
+    <label class="check"><input type="checkbox" name="overdueOnly" value="true" checked="@filter.OverdueOnly"> Overdue only</label>
+    <button type="submit" class="quiet">Apply</button>
+    @if (isFiltered)
+    {
+        <a asp-action="Index" asp-route-projectId="@Model.Project?.Id">Clear filters</a>
+    }
+</form>
+
+<section class="board" aria-label="Task board">
+    @foreach (var (status, label) in BoardViewModel.Columns)
+    {
+        var tasks = Model.Tasks.Where(t => t.Status == status).ToList();
+        <div class="column" data-status="@status">
+            <h3>@label <span>@tasks.Count</span></h3>
+            @if (tasks.Count == 0)
+            {
+                <p class="empty">No tasks</p>
+            }
+            @foreach (var task in tasks)
+            {
+                <article class="card @(status == TaskItemStatus.Done ? "done" : "")" draggable="true">
+                    <a class="card-title" draggable="false" asp-action="Edit" asp-route-id="@task.Id">@task.Title</a>
+                    <div class="meta">
+                        <span class="priority @task.Priority">@task.Priority</span>
+                        @if (task.DueDate is { } dueDate)
+                        {
+                            <span class="@(task.IsOverdue ? "overdue" : "")">@(task.IsOverdue ? "Overdue" : "Due") @dueDate.ToString("d MMM yyyy", CultureInfo.InvariantCulture)</span>
+                        }
+                        @if (task.Assignee is not null)
+                        {
+                            <span>@task.Assignee</span>
+                        }
+                        @if (Model.Project is null)
+                        {
+                            <span>@Model.ProjectNames.GetValueOrDefault(task.ProjectId)</span>
+                        }
+                    </div>
+                    <form asp-action="ChangeStatus" asp-route-id="@task.Id" method="post">
+                        <input type="hidden" name="returnUrl" value="@returnUrl">
+                        <select name="status" aria-label="Status of @task.Title" autocomplete="off">
+                            @foreach (var (value, text) in BoardViewModel.Columns)
+                            {
+                                <option value="@value" selected="@(value == status)">@text</option>
+                            }
+                        </select>
+                        <noscript><button type="submit" class="quiet">Move</button></noscript>
+                    </form>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/board.js" asp-append-version="true"></script>
+}

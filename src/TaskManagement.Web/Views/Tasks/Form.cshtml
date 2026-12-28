@@ -1,0 +1,50 @@
+@model TaskFormViewModel
+@{
+    ViewData["Title"] = Model.Id is null ? "New task" : "Edit task";
+    ViewData["ProjectId"] = Model.ProjectId;
+}
+
+<form class="panel" method="post">
+    <h2>@ViewData["Title"]</h2>
+    <div class="field-error" asp-validation-summary="ModelOnly"></div>
+    <div class="field">
+        <label asp-for="Title"></label>
+        <input asp-for="Title" maxlength="@TaskItem.TitleMaxLength" autofocus>
+        <span class="field-error" asp-validation-for="Title"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" maxlength="@TaskItem.DescriptionMaxLength" rows="4"></textarea>
+        <span class="field-error" asp-validation-for="Description"></span>
+    </div>
+    <div class="row">
+        <div class="field">
+            <label asp-for="ProjectId"></label>
+            <select asp-for="ProjectId" asp-items="Model.Projects"></select>
+            <span class="field-error" asp-validation-for="ProjectId"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Assignee"></label>
+            <input asp-for="Assignee" maxlength="@TaskItem.AssigneeMaxLength">
+            <span class="field-error" asp-validation-for="Assignee"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Priority"></label>
+            <select asp-for="Priority" asp-items="Html.GetEnumSelectList<TaskPriority>()"></select>
+            <span class="field-error" asp-validation-for="Priority"></span>
+        </div>
+        <div class="field">
+            <label asp-for="DueDate"></label>
+            <input asp-for="DueDate" type="date" asp-format="{0:yyyy-MM-dd}">
+            <span class="field-error" asp-validation-for="DueDate"></span>
+        </div>
+    </div>
+    <div class="form-actions">
+        @if (Model.Id is not null)
+        {
+            <a class="button quiet danger push" asp-action="Delete" asp-route-id="@Model.Id">Delete task</a>
+        }
+        <a class="button quiet" asp-action="Index" asp-route-projectId="@Model.ProjectId">Cancel</a>
+        <button type="submit" class="primary">Save task</button>
+    </div>
+</form>

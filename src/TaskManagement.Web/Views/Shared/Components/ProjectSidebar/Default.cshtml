@@ -1,0 +1,12 @@
+@model ProjectSidebarViewModel
+
+<nav id="projects" aria-label="Projects">
+    @foreach (var link in Model.Links)
+    {
+        <a asp-controller="Tasks" asp-action="Index" asp-route-projectId="@link.Id" title="@link.Name"
+           aria-current="@(link.Id == Model.SelectedId ? "page" : null)">
+            <span class="name">@link.Name</span>
+            <span class="count" title="@link.OpenTasks open">@link.OpenTasks</span>
+        </a>
+    }
+</nav>

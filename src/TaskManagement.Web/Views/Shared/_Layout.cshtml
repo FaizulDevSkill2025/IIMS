@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] - Task Management</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+<body>
+    <aside class="sidebar">
+        <h1>Task Management</h1>
+        <div class="sidebar-head">
+            <h2>Projects</h2>
+            <a class="button quiet" asp-controller="Projects" asp-action="Create" aria-label="Add project">Add</a>
+        </div>
+        @await Component.InvokeAsync("ProjectSidebar", new { selectedId = ViewData["ProjectId"] as Guid? })
+    </aside>
+    <main>
+        @if (TempData["Message"] is string message)
+        {
+            <p class="message" role="alert">@message</p>
+        }
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

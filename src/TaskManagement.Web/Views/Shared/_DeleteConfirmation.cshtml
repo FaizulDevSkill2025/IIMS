@@ -1,0 +1,15 @@
+@model DeleteViewModel
+@{
+    ViewData["Title"] = Model.ButtonText;
+    ViewData["ProjectId"] = Model.ProjectId;
+}
+
+<form class="panel" asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <h2>Delete "@Model.Name"?</h2>
+    <p>@Model.Consequence</p>
+    <input type="hidden" name="projectId" value="@Model.ProjectId">
+    <div class="form-actions">
+        <a class="button quiet" asp-controller="Tasks" asp-action="Index" asp-route-projectId="@Model.ProjectId">Cancel</a>
+        <button type="submit" class="primary danger">@Model.ButtonText</button>
+    </div>
+</form>
